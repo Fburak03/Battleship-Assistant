@@ -324,6 +324,7 @@
     .flower-status-item {
       display: flex; justify-content: space-between; align-items: center;
       font-size: 12px; padding: 5px 0; border-bottom: 1px solid #e2e8f0;
+      gap: 6px;
     }
     .flower-status-item:last-child { border-bottom: none; }
 
@@ -799,7 +800,6 @@ document.addEventListener("DOMContentLoaded", function () {
     var candidates = [];
     for (var i = 0; i < 100; i++) {
       var m = cellMarks[i];
-      // Zaten vurulmuş (hit), karavana (miss), şüpheli/not (maybe) veya geçmiş turlarda ateşlenmiş kareleri önerme
       if (m && (m.type === "miss" || m.type === "hit" || m.type === "maybe")) continue;
       if (previouslyShotMap[i]) continue;
       if (selectedShots.indexOf(i) !== -1) continue;
@@ -962,6 +962,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function renderFlowerStatus() {
     var el = document.getElementById("flowerStatusList");
+    var reportedTotals = { kd: 0, sb: 0, ng: 0, ks: 0, pp: 0 };
+    turns.forEach(function (t) {
+      FLOWERS.forEach(function (f) {
+        reportedTotals[f.id] += (t.counts[f.id] || 0);
+      });
+    });
+
     el.innerHTML = FLOWERS.map(function (f) {
       var confirmed = 0;
       var maxProb = 0;
@@ -973,10 +980,11 @@ document.addEventListener("DOMContentLoaded", function () {
           bestCell = i;
         }
       }
+      var repHits = reportedTotals[f.id];
       var done = confirmed >= f.size;
       var statusText = done
         ? '<span style="color:#15803d;font-weight:800;">✅ Tamamlandı</span>'
-        : '<span style="color:var(--muted);">En olası: <strong>' + (bestCell !== -1 ? coordName(bestCell) : "—") + "</strong> (%" + Math.round(maxProb * 100) + ")</span>";
+        : '<span style="color:var(--muted);">Tur isabeti: <strong>' + repHits + '</strong> • En olası: <strong>' + (bestCell !== -1 ? coordName(bestCell) : "—") + "</strong> (%" + Math.round(maxProb * 100) + ")</span>";
       return (
         '<div class="flower-status-item">' +
           '<div><span class="badge-flower" style="background:' + f.color + '">' + f.code + "</span><strong>" + f.name + "</strong> (" + confirmed + "/" + f.size + ")</div>" +
