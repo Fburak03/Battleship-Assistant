@@ -791,10 +791,17 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function computeRecommendations() {
+    var previouslyShotMap = {};
+    turns.forEach(function (t) {
+      t.shots.forEach(function (idx) { previouslyShotMap[idx] = true; });
+    });
+
     var candidates = [];
     for (var i = 0; i < 100; i++) {
       var m = cellMarks[i];
-      if (m && (m.type === "miss" || m.type === "hit")) continue;
+      // Zaten vurulmuş (hit), karavana (miss), şüpheli/not (maybe) veya geçmiş turlarda ateşlenmiş kareleri önerme
+      if (m && (m.type === "miss" || m.type === "hit" || m.type === "maybe")) continue;
+      if (previouslyShotMap[i]) continue;
       if (selectedShots.indexOf(i) !== -1) continue;
       candidates.push({ idx: i, prob: cellProbs[i] });
     }
